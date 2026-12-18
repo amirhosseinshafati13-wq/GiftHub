@@ -262,6 +262,154 @@
   background: linear-gradient(to bottom, var(--gold), transparent);
 }
 
+/* ---------- cinematic scroll hero ---------- */
+.hero-cinema {
+  position: relative;
+  height: 300vh;
+  background: #060606;
+}
+
+.hero-stage {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-stage .hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform: scale(1.06);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.hero-stage .hero-media img,
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-stage .hero-poster {
+  animation: none;
+}
+
+.hero-video {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.hero-stage.is-ready .hero-video {
+  opacity: 1;
+}
+
+/* Subtle scrim: keeps the headline readable and melts into the next section
+   without hiding the footage. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to left, rgba(6, 6, 6, 0.62) 0%, rgba(6, 6, 6, 0.28) 40%, rgba(6, 6, 6, 0) 68%),
+    linear-gradient(to top, rgba(6, 6, 6, 0.85) 0%, rgba(6, 6, 6, 0.12) 28%, rgba(6, 6, 6, 0) 52%),
+    linear-gradient(to bottom, rgba(6, 6, 6, 0.45) 0%, rgba(6, 6, 6, 0) 20%);
+}
+
+.hero-layer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-block: 120px;
+}
+
+.hero-stage .hero-content {
+  max-width: 760px;
+  will-change: opacity, transform;
+}
+
+.hero-stage .hero-scroll,
+.hero-loader,
+.hero-progress {
+  z-index: 3;
+}
+
+.hero-stage .hero-scroll {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-stage.is-ready .hero-scroll {
+  opacity: 1;
+}
+
+.hero-loader {
+  position: absolute;
+  inset-block-end: 96px;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(248, 246, 240, 0.6);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.hero-loader-line {
+  width: 96px;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-loader-line::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: heroLoading 1.4s ease-in-out infinite;
+}
+
+@keyframes heroLoading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.hero-stage.is-ready .hero-loader {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-progress {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hero-progress span {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: right center;
+  background: linear-gradient(270deg, var(--gold), var(--gold-soft));
+}
+
 /* ---------- search panel ---------- */
 .hero-search {
   position: relative;
@@ -1506,6 +1654,15 @@
   .hero {
     min-height: 88vh;
     padding-block: 130px 110px;
+  }
+  .hero-cinema {
+    height: 260vh;
+  }
+  .hero-layer {
+    padding-block: 110px 120px;
+  }
+  .hero-loader {
+    inset-block-end: 84px;
   }
   .hero-search {
     margin-top: -30px;

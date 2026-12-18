@@ -20,6 +20,7 @@ import { toPersianDigits } from '../lib/format.js'
 import { useReveal } from '../lib/useReveal.js'
 import { useSettings } from '../context/SettingsContext.jsx'
 import ProductCard from '../components/storefront/ProductCard.jsx'
+import HeroCinema from '../components/storefront/HeroCinema.jsx'
 
 const FEATURES = [
   { icon: Gem, title: 'انتخاب سنگ‌های باکیفیت', text: 'هر اسلب پیش از عرضه از نظر رنگ، رگه و استحکام بررسی می‌شود.' },
@@ -122,36 +123,7 @@ export default function Home() {
   return (
     <>
       {/* ---------- hero ---------- */}
-      <section className="hero">
-        <div className="hero-media">
-          <img src={hero.image} alt="فضای لوکس با سنگ طبیعی" />
-        </div>
-        <div className="container">
-          <div className="hero-content">
-            <span className="eyebrow fade-up">{brand.nameEn}</span>
-            <h1 className="hero-title fade-up" style={{ animationDelay: '0.1s' }}>
-              {hero.title.split('،')[0]}،
-              <br />
-              <span className="gold-text">{hero.title.split('،').slice(1).join('،').trim()}</span>
-            </h1>
-            <p className="hero-sub fade-up" style={{ animationDelay: '0.2s' }}>
-              {hero.subtitle}
-            </p>
-            <div className="hero-actions fade-up" style={{ animationDelay: '0.3s' }}>
-              <Link className="btn btn-gold" to="/products">
-                <ArrowLeft size={16} /> {hero.primaryCta}
-              </Link>
-              <Link className="btn btn-outline" to="/contact">
-                {hero.secondaryCta}
-              </Link>
-            </div>
-          </div>
-        </div>
-        <div className="hero-scroll" aria-hidden="true">
-          <span />
-          اسکرول
-        </div>
-      </section>
+      <HeroCinema hero={hero} brand={brand} />
 
       {/* ---------- search ---------- */}
       <div className="container hero-search">
