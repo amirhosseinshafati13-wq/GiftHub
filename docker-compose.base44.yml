@@ -1,0 +1,105 @@
+name: amiran
+
+# Development environment for the AMIRAN STONE platform.
+#   db   – PostgreSQL (shared by both websites)
+#   api  – Fastify API on :8000 (internal only, reached through the web dev server proxy)
+#   web  – Vite dev server on :3000, serves the storefront (/), the admin site (/admin)
+#          and proxies /api + /uploads to the api service (single origin).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: amiran
+      POSTGRES_PASSWORD: amiran_dev_password
+      POSTGRES_DB: amiran
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amiran -d amiran"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: on-failure
+
+  api:
+    image: node:22-bookworm-slim
+    working_dir: /app/server
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/app"
+      - api_modules:/app/server/node_modules
+      - uploads:/app/uploads
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - DATABASE_URL=postgres://amiran:amiran_dev_password@db:5432/amiran
+      - UPLOAD_DIR=/app/uploads
+      - PUBLIC_ORIGIN=https://3000-${BASE44_PUBLIC_HOST_SUFFIX}
+      - BASE44_PREVIEW_MODE
+    env_file:
+      - ./.env.base44-defaults
+      - /run/base44/app.env
+    command:
+      - sh
+      - -ec
+      - |
+        npm install --no-audit --no-fund
+        node scripts/migrate.mjs
+        node scripts/seed.mjs
+        exec npm run dev
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:8000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: on-failure
+    labels:
+      base44.project: "Amiran API"
+      base44.kind: api
+
+  web:
+    image: node:22-bookworm-slim
+    working_dir: /app/web
+    volumes:
+      - "${BASE44_PROJECT_ROOT}:/app"
+      - web_modules:/app/web/node_modules
+    environment:
+      - API_URL=http://api:8000
+      - BASE44_PREVIEW_MODE
+      - BASE44_SANDBOX_HOST_DOMAIN
+    command:
+      - sh
+      - -ec
+      - |
+        npm install --no-audit --no-fund
+        exec npm run dev -- --host 0.0.0.0 --port 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: on-failure
+    labels:
+      base44.project: "Amiran Stone"
+      base44.kind: web
+      base44.port: "3000"
+
+volumes:
+  pgdata:
+  api_modules:
+  web_modules:
+  uploads:

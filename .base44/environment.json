@@ -1,0 +1,22 @@
+{
+  "previewPort": 3000,
+  "healthPath": "/",
+  "startCommand": "docker compose -f docker-compose.base44.yml up -d",
+  "secrets": [
+    {
+      "name": "ADMIN_EMAIL",
+      "description": "Email of the seeded administrator account used to sign in at /admin. A development placeholder is committed in .env.base44-defaults.",
+      "requiredAtBoot": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "description": "Password of the seeded administrator account. Set a real value before using this outside the development sandbox.",
+      "requiredAtBoot": false
+    },
+    {
+      "name": "JWT_SECRET",
+      "description": "Signing key for the customer and admin session cookies. A development placeholder is committed in .env.base44-defaults.",
+      "requiredAtBoot": false
+    }
+  ]
+}

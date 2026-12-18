@@ -1,8 +1,9 @@
-.env
-miniapp/.env
+node_modules
 node_modules/
-miniapp/node_modules/
-dist/
+dist
 miniapp/dist/
 data/
-
+uploads/
+.DS_Store
+.env
+miniapp/.env
